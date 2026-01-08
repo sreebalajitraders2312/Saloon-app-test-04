@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { storage } from '../../lib/storage';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Card, Button } from '../../components/ui';
-import { Calendar, Users } from 'lucide-react';
+import { Calendar, Users, Download } from 'lucide-react';
 
 export default function PerformancePage() {
     const [dailyData, setDailyData] = useState([]);
@@ -15,6 +15,7 @@ export default function PerformancePage() {
     const [dateRange, setDateRange] = useState({ from: lastMonth, to: today });
     const [allStylists, setAllStylists] = useState([]);
     const [selectedStylistIds, setSelectedStylistIds] = useState([]);
+    const [filteredData, setFilteredData] = useState([]);
 
     useEffect(() => {
         const init = async () => {
@@ -44,6 +45,8 @@ export default function PerformancePage() {
             // 1. Daily Revenue (in Range)
             const dateMap = {};
             // Iterate through filtered transactions to build daily map
+            setFilteredData(filteredTransactions); // Store for export
+
             filteredTransactions.forEach(t => {
                 const dateStr = new Date(t.timestamp).toDateString();
                 if (!dateMap[dateStr]) dateMap[dateStr] = 0;
@@ -98,6 +101,50 @@ export default function PerformancePage() {
         }
     };
 
+    const handleExport = () => {
+        if (filteredData.length === 0) {
+            alert("No data to export for selected range.");
+            return;
+        }
+
+        // Define headers
+        const headers = ['Date', 'Stylist Name', 'Customer Name', 'Services', 'Payment Method', 'Subtotal', 'Discount %', 'Final Amount'];
+
+        // Convert Data to CSV Rows
+        const rows = filteredData.map(t => {
+            const date = new Date(t.timestamp).toLocaleDateString();
+            const services = (t.services || []).map(s => s.name).join('; ');
+
+            const safe = (str) => `"${(str || '').toString().replace(/"/g, '""')}"`;
+
+            return [
+                safe(date),
+                safe(t.stylistName),
+                safe(t.customerName || 'Walk-in'),
+                safe(services),
+                safe(t.paymentMethod),
+                t.subtotal,
+                t.discountPercent || 0,
+                t.finalAmount
+            ].join(',');
+        });
+
+        const csvContent = [headers.join(','), ...rows].join('\n');
+
+        // Add BOM
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+
+        // Download
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `performance-data-${dateRange.from}-to-${dateRange.to}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
     return (
         <div className="space-y-8">
             <div>
@@ -132,6 +179,15 @@ export default function PerformancePage() {
                                 />
                             </div>
                         </div>
+
+                        <Button
+                            variant="secondary"
+                            className="w-full justify-center mt-4 border-gray-200 dark:border-neutral-700"
+                            onClick={handleExport}
+                        >
+                            <Download size={16} />
+                            Export Data (CSV)
+                        </Button>
                     </Card>
 
                     <Card className="p-6">

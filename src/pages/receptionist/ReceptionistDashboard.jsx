@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { storage } from '../../lib/storage';
 import { Link } from 'react-router-dom';
-import { PlusCircle, TrendingUp } from 'lucide-react';
+import { PlusCircle, TrendingUp, Users, Banknote } from 'lucide-react';
 import { Card, Button } from '../../components/ui';
 
 export default function ReceptionistDashboard() {
@@ -51,26 +51,36 @@ export default function ReceptionistDashboard() {
             <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                 {stylists.map((stylist) => (
                     <Card key={stylist.id} className="overflow-hidden hover:shadow-lg transition-all duration-300 group">
-                        <div className="p-6 flex items-center gap-4 border-b border-gray-100 dark:border-neutral-800">
-                            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-gray-200 dark:border-neutral-700">
+                        <div className="p-6 flex items-center gap-4">
+                            <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-gray-200 dark:border-neutral-700 shadow-sm">
                                 <img src={stylist.photo} alt={stylist.name} className="w-full h-full object-cover" />
                             </div>
                             <div>
                                 <h3 className="font-bold text-lg text-gray-900 dark:text-white">{stylist.name}</h3>
-                                <span className="text-sm text-green-500 font-medium bg-green-50 dark:bg-green-900/20 px-2 py-0.5 rounded-full">On Duty</span>
+                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400 mt-1">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                                    On Duty
+                                </span>
                             </div>
                         </div>
 
-                        <div className="p-6 grid grid-cols-2 gap-4 bg-gray-50/50 dark:bg-neutral-800/20">
-                            <div>
-                                <p className="text-xs text-gray-500 uppercase font-semibold">Customers</p>
-                                <p className="text-2xl font-bold text-gray-900 dark:text-white mt-1">
+                        <div className="p-6 pt-0 grid grid-cols-2 gap-4">
+                            <div className="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-xl border border-blue-100 dark:border-blue-900/30">
+                                <div className="flex items-center gap-2 mb-2 text-blue-600 dark:text-blue-400">
+                                    <Users size={16} />
+                                    <p className="text-xs font-bold uppercase tracking-wider">Customers</p>
+                                </div>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                                     {todayStats[stylist.id]?.count || 0}
                                 </p>
                             </div>
-                            <div className="text-right">
-                                <p className="text-xs text-gray-500 uppercase font-semibold">Today's Rev</p>
-                                <p className="text-2xl font-bold text-amber-600 dark:text-amber-500 mt-1">
+
+                            <div className="bg-amber-50 dark:bg-amber-900/10 p-4 rounded-xl border border-amber-100 dark:border-amber-900/30">
+                                <div className="flex items-center gap-2 mb-2 text-amber-600 dark:text-amber-500">
+                                    <Banknote size={16} />
+                                    <p className="text-xs font-bold uppercase tracking-wider">Revenue</p>
+                                </div>
+                                <p className="text-2xl font-bold text-gray-900 dark:text-white">
                                     ₹{todayStats[stylist.id]?.revenue || 0}
                                 </p>
                             </div>

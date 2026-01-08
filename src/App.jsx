@@ -22,59 +22,63 @@ import NewEntryPage from './pages/receptionist/NewEntryPage';
 import HistoryPage from './pages/receptionist/HistoryPage';
 import PrintBillPage from './pages/receptionist/PrintBillPage';
 
+import { ThemeProvider } from './context/ThemeContext';
+
 function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<Login />} />
+      <ThemeProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/login" element={<Login />} />
 
-          {/* Admin Routes */}
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute allowedRoles={['admin']}>
-                <AdminLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<AdminDashboard />} />
-            <Route path="services" element={<ServicesPage />} />
-            <Route path="stylists" element={<StylistsPage />} />
-            <Route path="performance" element={<PerformancePage />} />
-            <Route path="history" element={<PaymentHistoryPage />} />
-            <Route path="export" element={<ExportPage />} />
-            <Route path="receipt-settings" element={<ReceiptSettingsPage />} />
-          </Route>
+            {/* Admin Routes */}
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<AdminDashboard />} />
+              <Route path="services" element={<ServicesPage />} />
+              <Route path="stylists" element={<StylistsPage />} />
+              <Route path="performance" element={<PerformancePage />} />
+              <Route path="history" element={<PaymentHistoryPage />} />
+              <Route path="export" element={<ExportPage />} />
+              <Route path="receipt-settings" element={<ReceiptSettingsPage />} />
+            </Route>
 
-          {/* Receptionist Routes */}
-          <Route
-            path="/receptionist"
-            element={
-              <ProtectedRoute allowedRoles={['receptionist']}>
-                <ReceptionistLayout />
-              </ProtectedRoute>
-            }
-          >
-            <Route index element={<ReceptionistDashboard />} />
-            <Route path="new-entry" element={<NewEntryPage />} />
-            <Route path="history" element={<HistoryPage />} />
-          </Route>
+            {/* Receptionist Routes */}
+            <Route
+              path="/receptionist"
+              element={
+                <ProtectedRoute allowedRoles={['receptionist']}>
+                  <ReceptionistLayout />
+                </ProtectedRoute>
+              }
+            >
+              <Route index element={<ReceptionistDashboard />} />
+              <Route path="new-entry" element={<NewEntryPage />} />
+              <Route path="history" element={<HistoryPage />} />
+            </Route>
 
 
-          {/* Shared Routes */}
-          <Route
-            path="/print-bill/:id"
-            element={
-              <ProtectedRoute allowedRoles={['admin', 'receptionist', 'stylist']}>
-                <PrintBillPage />
-              </ProtectedRoute>
-            }
-          />
+            {/* Shared Routes */}
+            <Route
+              path="/print-bill/:id"
+              element={
+                <ProtectedRoute allowedRoles={['admin', 'receptionist', 'stylist']}>
+                  <PrintBillPage />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="/" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </BrowserRouter>
+            <Route path="/" element={<Navigate to="/login" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </ThemeProvider>
     </AuthProvider>
   );
 }

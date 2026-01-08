@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { storage } from '../../lib/storage';
-import { Users, CreditCard, Calendar, TrendingUp, Wallet, Smartphone } from 'lucide-react';
+import { Users, Calendar, TrendingUp, Scissors, Banknote, QrCode } from 'lucide-react';
 import { Card } from '../../components/ui';
 
 export default function AdminDashboard() {
@@ -90,19 +90,35 @@ export default function AdminDashboard() {
 
     }, []);
 
-    const StatCard = ({ title, value, icon: Icon, color }) => (
-        <Card className="p-6 flex items-center gap-4">
-            <div className={`p-3 rounded-full ${color} bg-opacity-10 text-white`}>
-                <div className={color.replace('bg-', 'text-')}>
-                    <Icon size={24} />
+    const StatCard = ({ title, value, icon: Icon, color }) => {
+        // Safe check to handle potential "bg-green-500" inputs if any remain
+        const colorKey = color.includes('bg-') ? color.split('-')[1] : color;
+
+        const styles = {
+            green: 'from-green-500 to-green-600 shadow-green-200 dark:shadow-none',
+            blue: 'from-blue-500 to-blue-600 shadow-blue-200 dark:shadow-none',
+            amber: 'from-amber-500 to-amber-600 shadow-amber-200 dark:shadow-none',
+            purple: 'from-purple-500 to-purple-600 shadow-purple-200 dark:shadow-none',
+            emerald: 'from-emerald-500 to-emerald-600 shadow-emerald-200 dark:shadow-none',
+            indigo: 'from-indigo-500 to-indigo-600 shadow-indigo-200 dark:shadow-none',
+        };
+
+        const gradient = styles[colorKey] || styles.blue;
+
+        return (
+            <div className={`p-6 rounded-2xl bg-gradient-to-br ${gradient} shadow-lg text-white transform hover:scale-[1.02] transition-all duration-200`}>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <p className="text-xs font-bold uppercase tracking-wider text-white/80 mb-1">{title}</p>
+                        <h3 className="text-3xl font-bold">{value}</h3>
+                    </div>
+                    <div className="p-3 bg-white/20 rounded-xl backdrop-blur-sm shadow-inner">
+                        <Icon size={28} className="text-white" />
+                    </div>
                 </div>
             </div>
-            <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">{title}</p>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{value}</h3>
-            </div>
-        </Card>
-    );
+        );
+    };
 
     return (
         <div className="space-y-8">
@@ -116,13 +132,13 @@ export default function AdminDashboard() {
                 <StatCard title="Today's Total" value={`₹${stats.todayRevenue.toFixed(2)}`} icon={TrendingUp} color="bg-green-500" />
                 <StatCard title="Appointments" value={stats.todayAppointments} icon={Calendar} color="bg-blue-500" />
                 <StatCard title="Total Stylists" value={stats.totalStylists} icon={Users} color="bg-amber-500" />
-                <StatCard title="Services" value={stats.totalServices} icon={CreditCard} color="bg-purple-500" />
+                <StatCard title="Services" value={stats.totalServices} icon={Scissors} color="bg-purple-500" />
             </div>
 
             {/* Second Row: Payment Breakdown */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <StatCard title="Today's Cash" value={`₹${stats.todayCash.toFixed(2)}`} icon={Wallet} color="bg-emerald-600" />
-                <StatCard title="Today's Digital" value={`₹${stats.todayDigital.toFixed(2)}`} icon={Smartphone} color="bg-indigo-600" />
+                <StatCard title="Today's Cash" value={`₹${stats.todayCash.toFixed(2)}`} icon={Banknote} color="bg-emerald-600" />
+                <StatCard title="Today's Digital" value={`₹${stats.todayDigital.toFixed(2)}`} icon={QrCode} color="bg-indigo-600" />
             </div>
         </div>
     );

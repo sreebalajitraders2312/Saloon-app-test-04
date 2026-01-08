@@ -11,6 +11,8 @@ import {
     setDoc,
     getDoc
 } from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { firebaseStorage } from './firebase';
 
 const STORAGE_KEYS = {
     SERVICES: 'services',
@@ -139,6 +141,17 @@ export const storage = {
             ];
             for (const s of initialStylists) await storage.addStylist(s);
         }
+    },
+
+    // File Upload
+    uploadFile: async (file, path = 'stylists') => {
+        if (file.size > 2 * 1024 * 1024) {
+            throw new Error("File size exceeds 2MB limit.");
+        }
+
+        const storageRef = ref(firebaseStorage, `uploads/${path}/${Date.now()}_${file.name}`);
+        const snapshot = await uploadBytes(storageRef, file);
+        return await getDownloadURL(snapshot.ref);
     }
 };
 

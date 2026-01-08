@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { storage } from '../../lib/storage';
-import { Plus, Edit2, Trash2 } from 'lucide-react';
+import { Plus, Edit2, Trash2, Scissors } from 'lucide-react';
 import { Button, Card } from '../../components/ui';
 
 export default function ServicesPage() {
@@ -76,9 +76,14 @@ export default function ServicesPage() {
                 {services.map((service) => (
                     <Card key={service.id} className="p-6 hover:shadow-md transition-shadow">
                         <div className="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{service.name}</h3>
-                                <span className="text-sm text-gray-500">{service.duration} mins</span>
+                            <div className="flex items-center gap-4">
+                                <div className="p-3 bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 rounded-lg">
+                                    <Scissors size={24} />
+                                </div>
+                                <div>
+                                    <h3 className="font-semibold text-lg text-gray-900 dark:text-white">{service.name}</h3>
+                                    <span className="text-sm text-gray-500">{service.duration} mins</span>
+                                </div>
                             </div>
                             <span className="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full font-bold text-sm">
                                 ₹{service.price}

@@ -13,11 +13,17 @@ export default function ExportPage() {
         to: today
     });
 
-    const handleExportJSON = () => {
+    const handleExportJSON = async () => {
+        const [services, stylists, transactions] = await Promise.all([
+            storage.getServices(),
+            storage.getStylists(),
+            storage.getTransactions()
+        ]);
+
         const data = {
-            services: storage.getServices(),
-            stylists: storage.getStylists(),
-            transactions: storage.getTransactions(),
+            services,
+            stylists,
+            transactions,
             exportedAt: new Date().toISOString()
         };
 
@@ -25,17 +31,13 @@ export default function ExportPage() {
         downloadFile(blob, `saloon-backup-${new Date().toISOString().split('T')[0]}.json`);
     };
 
-    const handleExportCSV = () => {
-        const allTransactions = storage.getTransactions();
+    const handleExportCSV = async () => {
+        const allTransactions = await storage.getTransactions();
 
-        // Filter by Date Range
-        const fromDate = new Date(dateRange.from);
-        const toDate = new Date(dateRange.to);
-        toDate.setHours(23, 59, 59, 999); // Include the entire end day
-
+        // Filter by Date Range (Compare string YYYY-MM-DD to avoid timezone issues)
         const filteredTransactions = allTransactions.filter(t => {
-            const tDate = new Date(t.timestamp);
-            return tDate >= fromDate && tDate <= toDate;
+            const tDate = new Date(t.timestamp).toLocaleDateString('en-CA'); // YYYY-MM-DD
+            return tDate >= dateRange.from && tDate <= dateRange.to;
         });
 
         if (!filteredTransactions.length) {
@@ -49,21 +51,27 @@ export default function ExportPage() {
         // Convert Data to CSV Rows
         const rows = filteredTransactions.map(t => {
             const date = new Date(t.timestamp).toLocaleDateString();
-            const services = t.services.map(s => s.name).join('; ');
+            const services = (t.services || []).map(s => s.name).join('; '); // Safe navigation
+
+            // Helper to escape CSV fields
+            const safe = (str) => `"${(str || '').toString().replace(/"/g, '""')}"`;
+
             return [
-                date,
-                `"${t.stylistName}"`,
-                `"${t.customerName || 'Walk-in'}"`,
-                `"${services}"`,
-                t.paymentMethod,
+                safe(date),
+                safe(t.stylistName),
+                safe(t.customerName || 'Walk-in'),
+                safe(services),
+                safe(t.paymentMethod),
                 t.subtotal,
-                t.discountPercent,
+                t.discountPercent || 0,
                 t.finalAmount
             ].join(',');
         });
 
         const csvContent = [headers.join(','), ...rows].join('\n');
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+
+        // Add BOM for Excel UTF-8 compatibility
+        const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
         downloadFile(blob, `saloon-report-${dateRange.from}-to-${dateRange.to}.csv`);
     };
 
