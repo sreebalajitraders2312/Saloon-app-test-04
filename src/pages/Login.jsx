@@ -12,7 +12,7 @@ export default function Login() {
         const username = formData.get('username');
         const password = formData.get('password');
 
-        if (username === 'admin' && password === 'admin@rcb11') {
+        if (username === 'admin' && password === 'admin@rcb18') {
             login('admin');
             navigate('/admin');
         } else if (username === 'staff' && password === 'staff0102') {
